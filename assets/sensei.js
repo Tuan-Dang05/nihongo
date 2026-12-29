@@ -336,22 +336,35 @@
     if (this.opts.onStart) this.opts.onStart();
   };
 
-  TraceBoard.prototype._onMove = function (e) {
-    if (!this.drawing || e.pointerId !== this.pointerId) return;
-    e.preventDefault();
-    var p = this._coords(e);
-    var last = this.pts[this.pts.length - 1];
-    if (Math.hypot(p.x - last.x, p.y - last.y) < 0.8) return;
-    this.pts.push(p);
-    var d = '';
-    for (var i = 0; i < this.pts.length; i++) {
-      d += (i ? ' L ' : 'M ') + this.pts[i].x.toFixed(1) + ' ' + this.pts[i].y.toFixed(1);
+  TraceBoard.prototype._renderUserStroke = function () {
+    if (!this.pts.length) return;
+    var d = 'M ' + this.pts[0].x.toFixed(1) + ' ' + this.pts[0].y.toFixed(1);
+    for (var i = 1; i < this.pts.length; i++) {
+      d += ' L ' + this.pts[i].x.toFixed(1) + ' ' + this.pts[i].y.toFixed(1);
     }
     this.userPath.setAttribute('d', d);
   };
 
+  TraceBoard.prototype._onMove = function (e) {
+    if (!this.drawing || e.pointerId !== this.pointerId) return;
+    e.preventDefault();
+    // Coalesced events prevent a fast finger/stylus movement from losing points.
+    var events = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [e];
+    for (var k = 0; k < events.length; k++) {
+      var p = this._coords(events[k]);
+      var last = this.pts[this.pts.length - 1];
+      if (Math.hypot(p.x - last.x, p.y - last.y) >= 0.35) this.pts.push(p);
+    }
+    this._renderUserStroke();
+  };
+
   TraceBoard.prototype._onUp = function (e) {
     if (!this.drawing || e.pointerId !== this.pointerId) return;
+    e.preventDefault();
+    var end = this._coords(e);
+    var last = this.pts[this.pts.length - 1];
+    if (!last || Math.hypot(end.x - last.x, end.y - last.y) >= 0.35) this.pts.push(end);
+    this._renderUserStroke();
     this.drawing = false;
     try { this.svg.releasePointerCapture(e.pointerId); } catch (err) {}
     var pts = this.pts;
