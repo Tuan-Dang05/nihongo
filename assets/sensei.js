@@ -59,12 +59,20 @@
     var key = practiceKey(kind, item);
     var bucket = progress[kind] || (progress[kind] = {});
     var raw = bucket[key];
-    if (raw && typeof raw === 'object') return raw;
+    if (raw && typeof raw === 'object') {
+      // Các phiên bản trước yêu cầu 10–20 lần cho mỗi chữ, khiến người học
+      // bị quay lại cùng một chữ dù đã viết đúng. Một lần đúng là đủ để
+      // hoàn thành chữ trong phiên luyện viết hiện tại.
+      if (raw.target !== 1) {
+        raw.target = 1;
+        if (raw.correct > 1) raw.correct = 1;
+        saveProgress();
+      }
+      return raw;
+    }
     // Old boolean/1 progress remains completed for backward compatibility.
-    if (raw) return { correct: 10, fails: 0, attempts: 3, target: 10, legacy: true };
-    var strokes = (item && item.chars && item.chars.length) ? item.chars.length : 1;
-    var target = Math.max(10, Math.min(20, 8 + strokes * 2));
-    return { correct: 0, fails: 0, attempts: 0, target: target };
+    if (raw) return { correct: 1, fails: 0, attempts: 1, target: 1, legacy: true };
+    return { correct: 0, fails: 0, attempts: 0, target: 1 };
   }
   function practiceComplete(kind, item) {
     var r = practiceRecord(kind, item);
