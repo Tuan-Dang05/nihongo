@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect width="100" height="100" rx="16" fill="#C53A2B"/>
+  <rect x="8" y="8" width="84" height="84" rx="10" fill="none" stroke="#FAF6EC" stroke-opacity="0.55" stroke-width="2"/>
+  <text x="50" y="71" text-anchor="middle" font-size="58" font-family="serif" font-weight="700" fill="#FAF6EC">日</text>
+</svg>

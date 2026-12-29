@@ -1,0 +1,814 @@
+/* ============================================================
+   Sensei — Luyện viết & Hán tự cho Nihongo Travel
+   Dùng lại token màu/font của site: --paper --card --ink --muted
+   --line --beni --beni-soft --matcha --gold
+   ============================================================ */
+
+#sensei {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--paper);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: none;
+  color: var(--ink);
+}
+#sensei.on { display: block; }
+body.sensei-open { overflow: hidden; }
+
+#sensei .s-wrap {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 10px 16px 96px;
+  box-sizing: border-box;
+}
+
+/* ---------- top bar ---------- */
+.s-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0 16px;
+}
+.s-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  flex: 0 0 auto;
+  cursor: pointer;
+  transition: transform .16s ease, background-color .2s ease;
+}
+.s-back:active { transform: scale(.94); }
+.s-title-wrap { min-width: 0; flex: 1; }
+.s-switch {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform .16s ease, background-color .2s ease;
+}
+.s-switch:active { transform: scale(.95); }
+.s-eyebrow {
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+.s-title {
+  font-family: "Shippori Mincho B1", "Zen Kaku Gothic New", serif;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 1px 0 0;
+}
+.s-title small {
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: 6px;
+}
+
+/* ---------- cards ---------- */
+.s-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 1px 0 rgba(26, 22, 20, .04), 0 8px 24px -14px rgba(26, 22, 20, .22);
+  padding: 16px;
+}
+.s-muted { color: var(--muted); }
+.s-small { font-size: 12px; line-height: 1.55; }
+
+/* ---------- segmented / chips ---------- */
+.s-seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  margin: 2px 0 14px;
+}
+.s-seg button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  border-radius: 999px;
+  padding: 9px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.s-seg button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 2px 8px -4px rgba(26, 22, 20, .3);
+}
+.s-seg button .jp { font-family: "Zen Kaku Gothic New", sans-serif; font-size: 15px; }
+
+.s-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  scrollbar-width: none;
+}
+.s-chips::-webkit-scrollbar { display: none; }
+.s-chip {
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 7px 13px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .16s ease;
+}
+.s-chip:active { transform: scale(.97); }
+.s-chip[aria-pressed="true"] { background: var(--beni); border-color: var(--beni); color: #fffdf7; }
+.s-chip .cnt { font-size: 11px; opacity: .65; }
+
+/* ---------- kana grid ---------- */
+.s-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 10px;
+}
+.kc {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  padding: 8px 4px 7px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  transition: transform .16s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.kc:active { transform: scale(.96); }
+.kc .ch {
+  font-family: "Zen Kaku Gothic New", "Shippori Mincho B1", sans-serif;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 500;
+}
+.kc .rm { font-size: 11px; color: var(--muted); letter-spacing: .02em; }
+.kc.learned {
+  border: 2px solid #28a86b;
+  border-color: #28a86b;
+  background: color-mix(in srgb, #28a86b 7%, var(--card));
+  box-shadow: 0 0 0 2px color-mix(in srgb, #28a86b 14%, transparent);
+}
+.kc.learned .ch { color: #208653; }
+.kc.learned .rm { color: #208653; }
+.s-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.s-progress-meta strong { color: #208653; font-size: 12px; }
+.s-bar-duo {
+  height: 10px;
+  background: #e5e3dc;
+  border: 1px solid #d5d2c8;
+  box-shadow: inset 0 1px 2px rgba(26, 22, 20, .08);
+}
+.s-bar-duo > i { background: #28a86b; }
+.s-cta-secondary {
+  color: #8b2e25 !important;
+  border: 1px solid #d9a39c !important;
+  background: #fff8f5 !important;
+  box-shadow: none !important;
+}
+.kc .tick {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: var(--matcha);
+  color: #fff;
+  font-size: 9px;
+  line-height: 15px;
+  text-align: center;
+  display: none;
+}
+.kc.learned .tick { display: block; }
+
+/* ---------- primary action ---------- */
+.s-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  border-radius: 16px;
+  padding: 14px 18px;
+  font-size: 15px;
+  font-weight: 700;
+  background: #c53a2b;
+  background: var(--beni, #c53a2b);
+  color: #fffdf7;
+  cursor: pointer;
+  box-shadow: 0 10px 22px -14px rgba(197, 58, 43, .55);
+  transition: transform .16s ease, filter .2s ease;
+}
+.s-cta:active { transform: scale(.985); }
+.s-cta.ghost {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+/* ---------- vocabulary ---------- */
+.s-words { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; }
+.wd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px;
+  cursor: pointer;
+  transition: transform .16s ease, border-color .2s ease;
+}
+.wd:active { transform: scale(.975); }
+.wd img { width: 30px; height: 30px; flex: 0 0 auto; }
+.wd .w-jp {
+  font-family: "Zen Kaku Gothic New", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.wd .w-vi { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+.wd.learned { border-color: color-mix(in srgb, var(--matcha) 55%, var(--line)); }
+
+/* ---------- kanji ---------- */
+.s-hero {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--beni) 10%, var(--card)) 0%, var(--card) 62%);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 18px;
+}
+.s-hero .num {
+  font-family: "Shippori Mincho B1", serif;
+  font-size: 40px;
+  font-weight: 800;
+  color: var(--beni);
+  line-height: 1;
+}
+.s-hero h3 { margin: 0; font-family: "Shippori Mincho B1", serif; font-size: 18px; font-weight: 800; }
+.s-hero p { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.s-bar { height: 7px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, transparent); overflow: hidden; }
+.s-bar > i { display: block; height: 100%; border-radius: 999px; background: var(--beni); transition: width .5s cubic-bezier(.22,.8,.28,1); }
+
+.s-lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-top: 14px; }
+.ls {
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 13px;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .2s ease, border-color .2s ease, background-color .2s ease;
+}
+.ls:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -18px rgba(26, 22, 20, .45); border-color: color-mix(in srgb, var(--beni) 42%, var(--line)); }
+.ls-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ls-status { color: var(--muted); font-size: 10px; font-weight: 700; }
+.ls:not(.complete) .ls-status { color: var(--beni); }
+.ls.complete .ls-status { color: var(--matcha); }
+.ls:active { transform: scale(.975); }
+.ls .ls-no { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: var(--beni); text-transform: uppercase; }
+.ls .ls-title { font-size: 14px; font-weight: 700; margin: 2px 0 8px; line-height: 1.35; }
+.ls .ls-chars { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 9px; }
+.ls .ls-chars span {
+  font-family: "Zen Kaku Gothic New", serif;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--ink);
+}
+.ls .ls-chars span.done { color: var(--matcha); }
+.ls-progress { height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, transparent); overflow: hidden; margin: 0 0 9px; }
+.ls-progress i { display: block; height: 100%; border-radius: inherit; background: var(--matcha); }
+.ls:not(.complete) .ls-progress i { background: var(--beni); }
+.ls .ls-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--muted); }
+.ls .ls-meta span:last-child { color: var(--beni); font-weight: 700; white-space: nowrap; }
+.ls.complete { border-color: color-mix(in srgb, var(--matcha) 55%, var(--line)); }
+.lesson-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 24px 2px 0; }
+.lesson-heading strong { font-family: "Shippori Mincho B1", serif; font-size: 18px; }
+.lesson-heading span { font-size: 11px; color: var(--muted); }
+.kanji-study-guide { margin-top: 12px; padding: 14px; border: 1px solid color-mix(in srgb, var(--beni) 22%, var(--line)); border-radius: 16px; background: color-mix(in srgb, var(--beni) 5%, var(--card)); }
+.guide-title { font-size: 13px; font-weight: 700; color: var(--beni); }
+.guide-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.guide-steps span { font-size: 11px; line-height: 1.35; color: var(--ink); }
+.guide-steps b { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: 4px; border-radius: 50%; background: var(--beni); color: #fffdf7; font-size: 10px; }
+.guide-note { margin-top: 10px; color: var(--muted); font-size: 11px; }
+.lesson-actions { display: flex; gap: 8px; align-items: stretch; }
+.lesson-actions .s-cta { flex: 1; min-width: 0; }
+.lesson-actions .s-cta.ghost { flex: 0 0 auto; width: auto; }
+@media (max-width: 520px) {
+  .guide-steps { grid-template-columns: 1fr; gap: 7px; }
+  .guide-steps span { display: flex; align-items: center; }
+  .lesson-actions { flex-direction: column; }
+  .lesson-actions .s-cta.ghost { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ls, .s-bar > i { transition: none; }
+}
+
+.s-klist { display: grid; gap: 10px; margin-top: 12px; }
+.kr {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: transform .16s ease, border-color .2s ease;
+}
+.kr:active { transform: scale(.985); }
+.kr .kc-big {
+  font-family: "Zen Kaku Gothic New", "Shippori Mincho B1", serif;
+  font-size: 38px;
+  line-height: 1;
+  width: 46px;
+  text-align: center;
+  flex: 0 0 auto;
+}
+.kr .k-hv { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--beni); }
+.kr .k-m { font-size: 14px; font-weight: 600; margin-top: 1px; }
+.kr .k-r { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.kr .k-arrow { margin-left: auto; color: var(--muted); }
+.kr.done { border-color: color-mix(in srgb, var(--matcha) 50%, var(--line)); }
+.kr.done .kc-big { color: var(--matcha); }
+
+/* ---------- kanji detail ---------- */
+.kd-glyph {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 6px 0 2px;
+}
+.kd-glyph .glyph-box {
+  width: min(220px, 56vw);
+  aspect-ratio: 1 / 1;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(to bottom, transparent calc(50% - .5px), color-mix(in srgb, var(--ink) 10%, transparent) calc(50% - .5px), color-mix(in srgb, var(--ink) 10%, transparent) calc(50% + .5px), transparent calc(50% + .5px)),
+    linear-gradient(to right, transparent calc(50% - .5px), color-mix(in srgb, var(--ink) 10%, transparent) calc(50% - .5px), color-mix(in srgb, var(--ink) 10%, transparent) calc(50% + .5px), transparent calc(50% + .5px)),
+    var(--card);
+  position: relative;
+  overflow: hidden;
+}
+.kd-glyph svg { width: 100%; height: 100%; display: block; }
+.kd-glyph .g-stroke {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kd-glyph .g-stroke.anim { stroke: var(--beni); }
+.kd-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 14px; }
+.kd-cell { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.kd-cell .lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+.kd-cell .val { font-size: 15px; font-weight: 600; margin-top: 2px; font-family: "Zen Kaku Gothic New", "Be Vietnam Pro", sans-serif; }
+
+.kd-ex { margin-top: 12px; display: grid; gap: 8px; }
+.kd-ex .ex {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+.kd-ex .ex .w { font-family: "Zen Kaku Gothic New", sans-serif; font-size: 17px; font-weight: 600; }
+.kd-ex .ex .r { font-size: 12px; color: var(--muted); }
+.kd-ex .ex .v { font-size: 13px; margin-left: auto; text-align: right; color: var(--ink); }
+.speak-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--beni);
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: transform .16s ease, background-color .2s ease;
+}
+.speak-btn:active { transform: scale(.92); }
+.speak-btn.playing { background: var(--beni); color: #fffdf7; }
+
+/* ---------- session ---------- */
+.ses-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0 6px;
+}
+.ses-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.ses-close:active { transform: scale(.92); }
+.ses-progress {
+  flex: 1;
+  height: 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  overflow: hidden;
+}
+.ses-progress > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--matcha);
+  transition: width .45s cubic-bezier(.22,.8,.28,1);
+}
+.ses-count { font-size: 12px; font-weight: 700; color: var(--muted); flex: 0 0 auto; min-width: 44px; text-align: right; }
+
+.ses-target { text-align: center; padding: 8px 0 14px; }
+.type-card { max-width: 520px; margin: 30px auto 0; padding: 24px 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); text-align: center; box-shadow: 0 8px 24px -18px rgba(26, 22, 20, .35); }
+.type-step { color: var(--beni); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+.type-emoji { min-height: 42px; margin-top: 18px; font-size: 32px; }
+.type-emoji img { width: 42px; height: 42px; }
+.type-prompt { margin-top: 10px; font-family: "Shippori Mincho B1", serif; font-size: 25px; font-weight: 800; }
+.type-hint { margin-top: 6px; color: var(--muted); font-size: 12px; }
+.type-input { display: block; width: 100%; box-sizing: border-box; margin-top: 20px; padding: 14px 15px; border: 2px solid var(--line); border-radius: 13px; background: var(--paper); color: var(--ink); font: 600 17px "Be Vietnam Pro", system-ui, sans-serif; text-align: center; outline: none; }
+.type-input:focus { border-color: var(--beni); box-shadow: 0 0 0 4px color-mix(in srgb, var(--beni) 13%, transparent); }
+.type-input.wrong { border-color: #b7282e; animation: type-shake .22s linear; }
+.type-feedback { min-height: 20px; margin-top: 8px; color: var(--beni); font-size: 12px; }
+.type-answer { color: var(--muted); font-size: 11px; }
+.type-actions { display: flex; gap: 8px; margin-top: 18px; }
+.type-actions .ses-btn { flex: 1; }
+@keyframes type-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@media (max-width: 520px) {
+  .type-card { margin-top: 18px; padding: 20px 14px; }
+  .type-actions { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .type-input.wrong { animation: none; }
+}
+.ses-word {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-height: 52px;
+}
+.ses-word .wf {
+  font-family: "Zen Kaku Gothic New", "Shippori Mincho B1", sans-serif;
+  font-size: 38px;
+  line-height: 1.15;
+  font-weight: 500;
+  color: var(--muted);
+  opacity: .45;
+  transition: color .25s ease, opacity .25s ease, transform .25s ease;
+  position: relative;
+  padding: 0 2px;
+}
+.ses-word .wf.done { color: var(--ink); opacity: 1; }
+.ses-word .wf.active { color: var(--beni); opacity: 1; transform: translateY(-2px); }
+.ses-word .wf.active:after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--beni);
+  opacity: .5;
+}
+.ses-word.kanji .wf { font-size: 30px; }
+.ses-vi { font-size: 14px; font-weight: 600; margin-top: 4px; }
+.ses-romaji { font-size: 12px; color: var(--muted); margin-top: 3px; letter-spacing: .02em; }
+.ses-emoji { width: 44px; height: 44px; margin: 0 auto 2px; display: block; }
+
+/* board */
+.tb-host {
+  position: relative;
+  width: min(330px, 76vw);
+  aspect-ratio: 1 / 1;
+  margin: 4px auto 0;
+  border-radius: 24px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 0 rgba(26, 22, 20, .03), 0 18px 34px -26px rgba(26, 22, 20, .55);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tb-host:before {
+  /* ô bàn cờ mờ */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, transparent calc(50% - .5px), color-mix(in srgb, var(--ink) 8%, transparent) calc(50% - .5px), color-mix(in srgb, var(--ink) 8%, transparent) calc(50% + .5px), transparent calc(50% + .5px)),
+    linear-gradient(to right, transparent calc(50% - .5px), color-mix(in srgb, var(--ink) 8%, transparent) calc(50% - .5px), color-mix(in srgb, var(--ink) 8%, transparent) calc(50% + .5px), transparent calc(50% + .5px));
+  pointer-events: none;
+}
+.tb-svg { width: 100%; height: 100%; display: block; position: relative; touch-action: none; -ms-touch-action: none; }
+.tb-ghost {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 14%, transparent);
+  stroke-width: 4.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tb-ghost.hide { display: none; }
+.tb-done {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tb-hint {
+  fill: none;
+  stroke: var(--beni);
+  stroke-width: 4.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .35;
+  stroke-dasharray: 7 7;
+  animation: tb-dash 1.4s linear infinite;
+}
+@keyframes tb-dash { to { stroke-dashoffset: -28; } }
+.tb-start { fill: var(--beni); }
+.tb-start-ring { fill: none; stroke: var(--beni); stroke-width: 1.4; opacity: .45; animation: tb-pulse 1.4s ease-out infinite; }
+@keyframes tb-pulse {
+  0% { r: 4; opacity: .55; }
+  70% { r: 9; opacity: 0; }
+  100% { r: 9; opacity: 0; }
+}
+.tb-start-num { fill: #fffdf7; font-size: 7.5px; font-weight: 700; text-anchor: middle; dominant-baseline: central; font-family: "Be Vietnam Pro", sans-serif; pointer-events: none; }
+.tb-dot { fill: var(--beni); }
+.tb-user {
+  fill: none;
+  stroke: var(--beni);
+  stroke-width: 4.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .95;
+}
+.tb-user.bad { stroke: #d33; opacity: .8; }
+.tb-svg.shake { animation: tb-shake .34s ease; }
+@keyframes tb-shake {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+.tb-svg.pop { animation: tb-pop .32s ease; }
+@keyframes tb-pop { 0% { transform: scale(1); } 45% { transform: scale(1.035); } 100% { transform: scale(1); } }
+
+.ses-feedback {
+  min-height: 22px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 10px;
+  color: var(--muted);
+  transition: color .2s ease;
+}
+.ses-feedback.ok { color: var(--matcha); }
+.ses-feedback.bad { color: var(--beni); }
+
+.ses-strokes {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.ses-strokes i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  transition: background-color .25s ease, transform .25s ease;
+}
+.ses-strokes i.done { background: var(--matcha); transform: scale(1.1); }
+.ses-strokes i.now { background: var(--beni); transform: scale(1.25); }
+
+.ses-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.ses-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 16px;
+  cursor: pointer;
+  transition: transform .16s ease, background-color .2s ease;
+}
+.ses-btn:active { transform: scale(.96); }
+.ses-btn.accent { border-color: color-mix(in srgb, var(--beni) 45%, var(--line)); color: var(--beni); }
+
+/* done toast */
+.ses-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 88px;
+  transform: translate(-50%, 14px);
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 999px;
+  padding: 11px 22px;
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease, transform .25s ease;
+  z-index: 70;
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .5);
+}
+.ses-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* finish screen */
+.ses-finish { text-align: center; padding: 30px 8px 10px; }
+.ses-finish .seal {
+  width: 84px;
+  height: 84px;
+  border-radius: 999px;
+  margin: 0 auto 16px;
+  background: var(--beni-soft);
+  color: var(--beni);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+  font-family: "Shippori Mincho B1", serif;
+  animation: rise .5s cubic-bezier(.22,.8,.28,1) both;
+}
+.ses-finish h2 { font-family: "Shippori Mincho B1", serif; font-size: 22px; margin: 0 0 6px; }
+.ses-finish p { font-size: 13px; color: var(--muted); margin: 0 0 22px; line-height: 1.6; }
+.ses-finish .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* mobile nav tweak: 7 tab */
+.sensei-grid7 { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; }
+
+/* body route override for app nav */
+body.sensei-route nav[aria-label="Điều hướng chính"] a:not(.sensei-nlink) { color: var(--muted) !important; }
+body.sensei-route nav[aria-label="Điều hướng chính"] a:not(.sensei-nlink)[data-active="true"]:after { display: none; }
+body.sensei-route nav[aria-label="Điều hướng nhanh"] button:not(.sensei-ntab) { color: var(--muted) !important; }
+body.sensei-route nav[aria-label="Điều hướng nhanh"] button.sensei-ntab[aria-current="page"] { color: var(--beni) !important; }
+
+@media (min-width: 1024px) {
+  nav[aria-label="Điều hướng chính"] { gap: 15px !important; }
+}
+@media (max-width: 359px) {
+  .kc .ch { font-size: 24px; }
+  .s-grid { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
+}
+
+/* ---------- quiz (ôn tập nhanh) ---------- */
+.quiz-q { text-align: center; padding: 6px 0 20px; }
+.quiz-header { font-size: 12.5px; color: var(--muted); font-weight: 600; letter-spacing: .02em; margin-bottom: 10px; }
+.quiz-prompt {
+  font-family: "Zen Kaku Gothic New", "Shippori Mincho B1", serif;
+  font-size: 64px;
+  line-height: 1.15;
+  font-weight: 500;
+}
+.quiz-prompt.text {
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  padding: 12px 0;
+}
+.quiz-opts { display: grid; gap: 10px; grid-template-columns: 1fr; }
+@media (min-width: 560px) { .quiz-opts { grid-template-columns: 1fr 1fr; } }
+.quiz-opt {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 16px;
+  padding: 15px 12px;
+  font-size: 19px;
+  font-weight: 600;
+  font-family: "Zen Kaku Gothic New", "Be Vietnam Pro", sans-serif;
+  cursor: pointer;
+  transition: transform .14s ease, border-color .2s ease, background-color .2s ease, color .2s ease;
+}
+.quiz-opt:active { transform: scale(.98); }
+.quiz-opt[disabled] { cursor: default; }
+.quiz-opt.correct {
+  border-color: var(--matcha);
+  background: color-mix(in srgb, var(--matcha) 14%, var(--card));
+  color: var(--matcha);
+}
+.quiz-opt.wrong {
+  border-color: var(--beni);
+  background: var(--beni-soft);
+  color: var(--beni);
+}
+
+/* ---- Fix: bottom tab bar with 7 tabs (5 app tabs + Viết + Hán) ---- */
+nav[aria-label="Điều hướng nhanh"].sensei-grid7 {
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  overflow: hidden;
+}
+nav[aria-label="Điều hướng nhanh"].sensei-grid7 > a,
+nav[aria-label="Điều hướng nhanh"].sensei-grid7 > button {
+  min-width: 0;
+  justify-content: flex-start !important;
+  padding-top: 10px !important;
+  padding-left: 1px;
+  padding-right: 1px;
+  gap: 2px !important;
+}
+nav[aria-label="Điều hướng nhanh"].sensei-grid7 > a > span,
+nav[aria-label="Điều hướng nhanh"].sensei-grid7 > button {
+  font-size: 0.6rem !important;
+  line-height: 1.15;
+  text-align: center;
+  letter-spacing: -0.01em;
+}
+nav[aria-label="Điều hướng nhanh"].sensei-grid7 > button { color: var(--ink-faint); }
+nav[aria-label="Điều hướng nhanh"].sensei-grid7 > button[aria-current="page"] { color: var(--vermilion) !important; }
+
+nav[aria-label="Điều hướng chính"] a.sensei-nlink { text-decoration: none; }
+nav[aria-label="Điều hướng chính"] a.sensei-nlink svg { width: 17px; height: 17px; flex: 0 0 auto; }
+@media (max-width: 360px) {
+  nav[aria-label="Điều hướng nhanh"].sensei-grid7 > a > span,
+  nav[aria-label="Điều hướng nhanh"].sensei-grid7 > button {
+    font-size: 0.55rem !important;
+    letter-spacing: -0.02em;
+  }
+}
