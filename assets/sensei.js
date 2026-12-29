@@ -271,6 +271,13 @@
     return this._cache[i];
   };
 
+  TraceBoard.prototype.setGuide = function (enabled) {
+    this.opts.showGuide = enabled !== false;
+    this.gGhost.style.display = this.opts.showGuide ? '' : 'none';
+    this.gHint.style.display = this.opts.showGuide ? '' : 'none';
+    this._showCurrent();
+  };
+
   TraceBoard.prototype._showCurrent = function () {
     if (this.idx >= this.paths.length) {
       this.gHint.style.display = 'none';
@@ -640,7 +647,7 @@
     if (!items || !items.length) return;
     opts = opts || {};
     S.prevView = JSON.parse(JSON.stringify(S.view || {}));
-    S.session = { kind: kind, items: items, index: opts.startIndex || 0, charIndex: 0, phase: kind === 'vocab' ? 'type' : 'write', typeError: false, opts: opts };
+    S.session = { kind: kind, items: items, index: opts.startIndex || 0, charIndex: 0, phase: kind === 'vocab' ? 'type' : 'write', typeError: false, guide: false, opts: opts };
     if (S.board) { S.board.destroy(); S.board = null; }
     S.view = { name: 'session' };
     render();
@@ -747,7 +754,8 @@
       '<div class="ses-feedback" id="ses-feedback"></div>' +
       '<div class="ses-strokes" id="ses-strokes"></div>' +
       '<div class="ses-actions">' +
-        '<button class="ses-btn accent" data-act="ses-demo">' + IC.play + ' Xem mẫu</button>' +
+        '<button class="ses-btn accent" data-act="ses-guide">' + (ses.guide ? 'Tự viết' : 'Hiện gợi ý') + '</button>' +
+        '<button class="ses-btn" data-act="ses-demo">' + IC.play + ' Xem mẫu</button>' +
         '<button class="ses-btn" data-act="ses-clear">' + IC.reset + ' Viết lại</button>' +
       '</div>';
 
@@ -829,8 +837,7 @@
       return;
     }
 
-    var rec = practiceRecord(ses.kind, item);
-    var showGuide = (rec.attempts || 0) < 2 || (rec.fails || 0) > 3;
+    var showGuide = ses.guide === true;
     S.board = new TraceBoard(host, paths, {
       showGuide: showGuide,
       onStart: function () { setFeedback(showGuide ? 'Bắt đầu ở chấm đỏ, đi theo nét mờ' : 'Tự nhớ thứ tự nét và viết nhé', ''); },
@@ -1397,6 +1404,12 @@
     }
 
     if (act === 'ses-exit') { exitSession(); return; }
+    if (act === 'ses-guide') {
+      if (S.session) S.session.guide = !S.session.guide;
+      if (S.board) S.board.setGuide(S.session && S.session.guide);
+      el.textContent = S.session && S.session.guide ? 'Tự viết' : 'Hiện gợi ý';
+      return;
+    }
     if (act === 'ses-demo') { if (S.board) S.board.demo(); return; }
     if (act === 'ses-clear') {
       if (S.board) { S.board.clearAll(); setFeedback('Viết lại từ đầu nhé', ''); }
