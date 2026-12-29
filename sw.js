@@ -1,4 +1,4 @@
-const CACHE = 'nihongo-travel-v4'
+const CACHE = 'nihongo-travel-v5'
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg']
 
 self.addEventListener('install', (event) => {
