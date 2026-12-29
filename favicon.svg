@@ -1,19 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Nihongo Travel">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#d94a3b"/>
-      <stop offset="1" stop-color="#a92528"/>
+    <linearGradient id="night" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#173d4b"/>
+      <stop offset="1" stop-color="#0b2734"/>
     </linearGradient>
-    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#63191d" flood-opacity=".28"/>
+    <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f06a4f"/>
+      <stop offset="1" stop-color="#c53a2b"/>
+    </linearGradient>
+    <filter id="soft-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#061b24" flood-opacity=".35"/>
     </filter>
   </defs>
-  <rect width="100" height="100" rx="23" fill="url(#bg)"/>
-  <circle cx="50" cy="43" r="24" fill="#fff8ed" opacity=".98" filter="url(#shadow)"/>
-  <g fill="none" stroke="#c53a2b" stroke-width="3.2" stroke-linecap="round">
-    <path d="M50 11v8M50 67v8M18 43h8M74 43h8M27.4 20.4l5.7 5.7M66.9 60.9l5.7 5.7M72.6 20.4l-5.7 5.7M33.1 60.9l-5.7 5.7"/>
+  <rect width="100" height="100" rx="24" fill="url(#night)"/>
+  <circle cx="72" cy="28" r="16" fill="url(#sun)"/>
+  <path d="M16 77h68" stroke="#f8efe1" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+  <g fill="none" stroke="#f8efe1" stroke-linecap="round" stroke-linejoin="round" filter="url(#soft-shadow)">
+    <path d="M20 37h60" stroke-width="7"/>
+    <path d="M25 48h50" stroke-width="5"/>
+    <path d="M29 38v39M71 38v39" stroke-width="7"/>
   </g>
-  <path d="M33 59c8-2 17-8 25-18l8-10 7 7-10 8c-10 8-18 13-27 16l-7 1z" fill="#1d2528"/>
-  <path d="m66 31 4-4c1.5-1.5 3.9-1.5 5.4 0l1.6 1.6c1.5 1.5 1.5 3.9 0 5.4l-4 4z" fill="#f2b84b"/>
-  <path d="M31 63c3-1 6-1 9 0-2 2-5 3-9 3z" fill="#f2b84b"/>
+  <path d="M50 52c-7 0-12 4-12 9 0 5 5 8 12 8s12-3 12-8c0-5-5-9-12-9Z" fill="#173d4b" stroke="#f8efe1" stroke-width="3"/>
+  <path d="M49 55c5 3 7 6 7 10M51 55c-1 5-4 8-8 11M45 62c4 1 8 1 12 0" fill="none" stroke="#f8efe1" stroke-width="2.8" stroke-linecap="round"/>
 </svg>
